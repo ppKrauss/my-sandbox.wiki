@@ -17,7 +17,20 @@ Other important motivation was the need (in [agile developing](https://en.wikipe
 
 The [swagger.io/tools](http://swagger.io/tools/) implements  its code generation with [Mustache](https://mustache.github.io/),  and developing templates with sucess by [collaborative development model](https://github.com/swagger-api/swagger-codegen/blob/master/CONTRIBUTING.md). So, the purpose here is to use Mustache and gradual-collaborative growing.
 
+### Illustrating
+... source-code examples and diagrams...
 
+## Summarizing
+
+The API Gateway acts as a dedicated orchestration layer for all your backend APIs, to separate orchestration from implementation concerns. The gateway is a Nginx script generated from the OpenAPI specifications of each microservice (adding some `x-` properties when need), and the `openapi-gateway.json` file.
+
+Leverages the governance capabilities of the API Manager, so that you can apply throttling, security, and other policies to your APIs.
+
+## Usage
+
+```sh
+node api-gateway-codegen.js --help 
+```
 ## References
 
 1. [nginx.com/blog](https://www.nginx.com/blog/building-microservices-using-an-api-gateway/), "Building Microservices: Using an API Gateway". 
@@ -38,3 +51,7 @@ Similar projects or product modules with similar function:
 * https://github.com/ppKrauss/PostgREST-writeAPI
 * https://github.com/antirez/redis
 * https://github.com/twitter/twemproxy
+
+Auxiliar references:
+* swagger-codegen's [Mustache-Template-Variables extractor](https://github.com/swagger-api/swagger-codegen/wiki/Mustache-Template-Variables).
+* ...
