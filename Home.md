@@ -6,11 +6,17 @@ This project is an specialilized solution for [Nginx](http://nginx.org/) &mdash;
 
 ## Motivations
 
-In this context (explained above) the most usual drawbacks are:<sup>[1]</sup>
+The agregation of microservices in the server must be easy, and, when microservices are OpenAPI specifications, must be plug-and-play... And not something vendor-dependent (as Amazon, APIumbrella, TYK, etc. solutions).  The most "independent and popular" way is by Nginx (or Apache) rewrite script. It is perfect, but have some drawbacks:<sup>[1]</sup>
 
 * the API Gateway itself (as another highly available component) must be developed, deployed, and managed. 
-* a risk that the API Gateway becomes a development bottleneck &mdash; developers must update the API Gateway in order to expose each microservice’s endpoints... and developers will be forced to wait in line in order to update the gateway. 
-* the need (in [agile developing](https://en.wikipedia.org/wiki/Agile_software_development) and [prototyping](https://en.wikipedia.org/wiki/Software_prototyping)) for tests and generalized *endpoints*, as offered by [PostREST](https://postgrest.com) and similar back-end solutions.<sup>[2]</sup> 
+* a risk that the API Gateway becomes a development bottleneck &mdash; developers must update the API Gateway in order to expose each microservice’s endpoints... and developers will be forced to wait in line in order to update the gateway.
+
+Other important motivation was the need (in [agile developing](https://en.wikipedia.org/wiki/Agile_software_development) and [prototyping](https://en.wikipedia.org/wiki/Software_prototyping)) for tests and generalized *endpoints*, as offered by [PostREST](https://postgrest.com) and similar back-end solutions.<sup>[2]</sup> 
+
+## Approach and implementation
+
+The [swagger.io/tools](http://swagger.io/tools/) implements  its code generation with [Mustache](https://mustache.github.io/),  and developing templates with sucess by [collaborative development model](https://github.com/swagger-api/swagger-codegen/blob/master/CONTRIBUTING.md). So, the purpose here is to use Mustache and gradual-collaborative growing.
+
 
 ## References
 
