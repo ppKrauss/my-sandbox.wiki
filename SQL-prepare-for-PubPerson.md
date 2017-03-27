@@ -30,7 +30,9 @@ see also [digitalocean.com/install-and-use-postgresql-on-ubuntu-16](https://www.
  * @see https://github.com/datasets-br/public-person
  */
 
-CREATE EXTENSION IF NOT EXISTS PLpythonU;
+CREATE EXTENSION IF NOT EXISTS PLpythonU; -- on error use 
+  -- sudo apt install postgresql-contrib postgresql-plpython
+  -- sudo service postgresql restart
 
 CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;
 
@@ -137,57 +139,6 @@ CREATE OR REPLACE FUNCTION lib.hexa2base58(
   import base58  # pip install base58
   return base58.b58encode(unencoded_hexa_string)
 $f$ immutable language PLpythonU;
-
-
-/**
- * Produces a base58-checksum.
- * @return base58 string.
- * @comment for hashes use lib.hexa2base58( digest('HELLO!','sha1') )
- * @comment for base64 use encode( digest('HELLO!','sha1'), 'base64' )
- */
-CREATE OR REPLACE FUNCTION pubperson.stdhash(
-   urn text,          -- something as 'maria.da.silva:1964-02-11:br;sp;campinas'
-   cut int DEFAULT 9  -- as CPF
-) RETURNS text  AS $f$
-  SELECT substr( lib.hexa2base58(digest($1,'sha256')), 1, cut);
-$f$ immutable language SQL;
-
-
-CREATE OR REPLACE FUNCTION pubperson.make_urn(
-   name text,
-   bdate date
-) RETURNS text  AS $f$
-  SELECT translate(unaccent(name),' ','.')||':'||bdate::text;
-$f$ immutable language SQL;
-
-CREATE OR REPLACE FUNCTION pubperson.stdhash_gambi(
-   input_text text,          -- something as 'maria.da.silva:1964-02-11:br;sp;campinas'
-   cut int DEFAULT 9  -- as CPF
-) RETURNS text  AS $f$
-  SELECT substr(
-    translate(
-    	encode(  digest($1,'sha256'),  'base64'  )
-    	,'=+/'
-    	,'-._'
-    )
-    ,1
-    ,$2
-  );
-$f$ immutable language SQL;
-
---DROP FUNCTION pubperson.stdhash_gambi(text,date);
-CREATE OR REPLACE FUNCTION pubperson.stdhash_gambi(
-  name text,
-  bdate date,
-  cut int DEFAULT 9  -- as CPF
-) RETURNS text  AS $f$
-  select pubperson.stdhash_gambi(pubperson.make_urn($1,$2),$3)
-$f$ immutable language SQL;
--- select cod, count(*) as n, array_agg(id) as ids FROM (
---   select pubperson.stdhash_gambi(name, birthdate,8) as cod, id from pubperson.person
--- ) t group by cod having count(*)>1 order by 2 desc;
-
-
 
 
 --- ---- -----
@@ -353,3 +304,59 @@ CREATE OR REPLACE FUNCTION lib.metaphone_words(
   ) END;
 $f$ LANGUAGE SQL IMMUTABLE;
 ```
+
+# Step2 - pubperson schema
+
+```sql
+
+
+/**
+ * Produces a base58-checksum.
+ * @return base58 string.
+ * @comment for hashes use lib.hexa2base58( digest('HELLO!','sha1') )
+ * @comment for base64 use encode( digest('HELLO!','sha1'), 'base64' )
+ */
+CREATE OR REPLACE FUNCTION pubperson.stdhash(
+   urn text,          -- something as 'maria.da.silva:1964-02-11:br;sp;campinas'
+   cut int DEFAULT 9  -- as CPF
+) RETURNS text  AS $f$
+  SELECT substr( lib.hexa2base58(digest($1,'sha256')), 1, cut);
+$f$ immutable language SQL;
+
+
+CREATE OR REPLACE FUNCTION pubperson.make_urn(
+   name text,
+   bdate date
+) RETURNS text  AS $f$
+  SELECT translate(unaccent(name),' ','.')||':'||bdate::text;
+$f$ immutable language SQL;
+
+CREATE OR REPLACE FUNCTION pubperson.stdhash_gambi(
+   input_text text,          -- something as 'maria.da.silva:1964-02-11:br;sp;campinas'
+   cut int DEFAULT 9  -- as CPF
+) RETURNS text  AS $f$
+  SELECT substr(
+    translate(
+    	encode(  digest($1,'sha256'),  'base64'  )
+    	,'=+/'
+    	,'-._'
+    )
+    ,1
+    ,$2
+  );
+$f$ immutable language SQL;
+
+--DROP FUNCTION pubperson.stdhash_gambi(text,date);
+CREATE OR REPLACE FUNCTION pubperson.stdhash_gambi(
+  name text,
+  bdate date,
+  cut int DEFAULT 9  -- as CPF
+) RETURNS text  AS $f$
+  select pubperson.stdhash_gambi(pubperson.make_urn($1,$2),$3)
+$f$ immutable language SQL;
+-- select cod, count(*) as n, array_agg(id) as ids FROM (
+--   select pubperson.stdhash_gambi(name, birthdate,8) as cod, id from pubperson.person
+-- ) t group by cod having count(*)>1 order by 2 desc;
+
+
+
