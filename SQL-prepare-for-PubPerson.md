@@ -1,7 +1,13 @@
+## Env. prepare
+For Localhost... PostgreSQL Setup Wizard: choose env. at [enterprisedb.com/downloads](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads#linux) and get adequate  `file.run`, 
 
-## Step-1
+```
+sudo chmod +x ./postgresql-9.6.2-3-linux-x64.run
+sudo ./postgresql-9.6.2-3-linux-x64.run
+```
+After all, it [is ugly for a plug-and-play solution](http://stackoverflow.com/q/43055316/287948), but, `sudo su - postgres` and `alter user postgres password 'postgres'`
 
-For 9.5 is direct, for last (9.6.x) see https://www.postgresql.org/download/linux/ubuntu/ with Xenial option.
+OR terminal ... For 9.5 is direct, for last (9.6.x) see https://www.postgresql.org/download/linux/ubuntu/ with Xenial option.
  
 ```
 sudo apt-get update
@@ -9,6 +15,11 @@ sudo apt install postgresql postgresql-contrib postgis
 ```
 
 see also [digitalocean.com/install-and-use-postgresql-on-ubuntu-16](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-postgresql-on-ubuntu-16-04).
+... `PGPASSWORD=postgres psql -h localhost -U postgres pubperson`
+
+
+## Step-1
+
 
 ```sql
 
