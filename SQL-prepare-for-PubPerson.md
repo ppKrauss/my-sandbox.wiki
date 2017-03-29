@@ -5,11 +5,6 @@ Lembrete
  ABEL        | ABEL        | 100 |    17
  ABELARDO    | ABELARDO    | 100 |     7
  ABILIO      | ABÍLIO      | 100 |    22
-  firstname  |  bestname   |  p  | freq  
--------------+-------------+-----+-------
- ABEL        | ABEL        | 100 |    17
- ABELARDO    | ABELARDO    | 100 |     7
- ABILIO      | ABÍLIO      | 100 |    22
  ABRAAO      | ABRAÃO      | 100 |    33
 ....
  ALOISIO     | ALOÍSIO     | 100 |    53
