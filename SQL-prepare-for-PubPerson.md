@@ -1,6 +1,46 @@
 Lembrete
-
+```
+ JERRY       | JERRY       |     4
+ JESSE       | JESSÉ       |    47
+ JESSICA     | JÉSSICA     |     7
+ JESUINO     | JESUÍNO     |     9
+ JESUS       | JESUS       |    23
+ JESUS       | JÉSUS       |    21
+ JO          | JÓ          |     7
+ JOACIR      | JOACIR      |     7
+ JOANA       | JOANA       |    20
+ JOAO        | JOAO        |    29
+ JOAO        | JÕAO        |     4
+ JOAO        | JOÁO        |     4
+ JOAO        | JOÂO        |    13
+ JOAO        | JOÃO        |  6125
+ JOAO        | JOAÕ        |     5
+ JOAOZINHO   | JOÃOZINHO   |     4
+ JOAOZITO    | JOÃOZITO    |     5
+ JOAQUIM     | JOAQUIM     |   168
+ JOAS        | JOÁS        |    14
+ JOB         | JOB         |     4
+ JOCELIO     | JOCÉLIO     |    13
+ JOCIMAR     | JOCIMAR     |     6
+```
+de
 ```sql
+
+
+
+SELECT  t.firstname,
+        (
+	   SELECT regexp_replace(lib.mostaccented_agg(x),'\s.+$', '') 
+	   FROM unnest(t."array_agg") t(x)
+        ) as bestname,
+        count(*) AS freq
+
+ FROM temp2 t
+ GROUP BY 1, 2
+ HAVING count(*)>3
+ ORDER BY 1
+;
+
 CREATE MATERIALIZED VIEW temp2_firstname AS
  SELECT regexp_replace(name2,'\s.+$', '') AS word,
         count(*) AS freq
