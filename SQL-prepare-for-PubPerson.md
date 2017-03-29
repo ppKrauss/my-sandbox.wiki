@@ -1,3 +1,25 @@
+Lembrete
+
+```sql
+CREATE MATERIALIZED VIEW temp2_firstname AS
+ SELECT regexp_replace(name2,'\s.+$', '') AS word,
+        count(*) AS freq
+ FROM temp2
+ GROUP BY 1
+ ORDER BY 1
+;
+
+select * from temp2_firstname where freq>=5;
+
+UPDATE temp2 SET firstname = regexp_replace(name2,'\s.+$', '');
+
+select firstname, (
+  select regexp_replace(lib.mostaccented_agg(x),'\s.+$', '') 
+  from unnest("array_agg") t(x)
+) as nac 
+from temp2 order by id;
+
+
 ## Env. prepare
 For Localhost... PostgreSQL Setup Wizard: choose env. at [enterprisedb.com/downloads](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads#linux) and get adequate  `file.run`, 
 
