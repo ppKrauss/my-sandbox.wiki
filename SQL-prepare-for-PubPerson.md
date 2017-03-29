@@ -1,53 +1,75 @@
 Lembrete
 ```
- JERRY       | JERRY       |     4
- JESSE       | JESSÉ       |    47
- JESSICA     | JÉSSICA     |     7
- JESUINO     | JESUÍNO     |     9
- JESUS       | JESUS       |    23
- JESUS       | JÉSUS       |    21
- JO          | JÓ          |     7
- JOACIR      | JOACIR      |     7
- JOANA       | JOANA       |    20
- JOAO        | JOAO        |    29
- JOAO        | JÕAO        |     4
- JOAO        | JOÁO        |     4
- JOAO        | JOÂO        |    13
- JOAO        | JOÃO        |  6125
- JOAO        | JOAÕ        |     5
- JOAOZINHO   | JOÃOZINHO   |     4
- JOAOZITO    | JOÃOZITO    |     5
- JOAQUIM     | JOAQUIM     |   168
- JOAS        | JOÁS        |    14
- JOB         | JOB         |     4
- JOCELIO     | JOCÉLIO     |    13
- JOCIMAR     | JOCIMAR     |     6
+  firstname  |  bestname   |  p  | freq  
+-------------+-------------+-----+-------
+ ABEL        | ABEL        | 100 |    17
+ ABELARDO    | ABELARDO    | 100 |     7
+ ABILIO      | ABÍLIO      | 100 |    22
+  firstname  |  bestname   |  p  | freq  
+-------------+-------------+-----+-------
+ ABEL        | ABEL        | 100 |    17
+ ABELARDO    | ABELARDO    | 100 |     7
+ ABILIO      | ABÍLIO      | 100 |    22
+ ABRAAO      | ABRAÃO      | 100 |    33
+....
+ ALOISIO     | ALOÍSIO     | 100 |    53
+ ALOISIO     | ALOISIO     |  15 |     8
+ ALOIZIO     | ALOÍZIO     | 100 |     7
+..
+ ALUISIO     | ALUÍSIO     | 100 |    26
+ ALUISIO     | ALUISIO     |  23 |     6
+ ALUIZIO     | ALUÍZIO     | 100 |    35
+ ALUIZIO     | ALUIZIO     |  25 |     9
+....
+ JOANA       | JOANA       | 100 |    20
+ JOAO        | JOÃO        | 100 |  6125
+ JOAOZINHO   | JOÃOZINHO   | 100 |     4
+...
+
 ```
-de
+foram filtrados com `p>10`. Se filtrados com `p<2` temos
+ 
+```
+ ANDRE     | ANDRE     | 1 |    7
+ ANTONIO   | ANTÕNIO   | 0 |   22
+ JOAO      | JOAO      | 0 |   29
+ JOAO      | JOÂO      | 0 |   13
+ JOAO      | JOAÕ      | 0 |    5
+ JOAO      | JÕAO      | 0 |    4
+ JOAO      | JOÁO      | 0 |    4
+ JOSE      | JOSE      | 1 |  278
+ SEBASTIAO | SEBASTIAO | 0 |    6
+```
+Se 
+filtros de
+
 ```sql
-
-
-
-SELECT  t.firstname,
+CREATE MATERIALIZED VIEW temp2_firstname AS
+WITH tt AS (
+  SELECT  t.firstname,
         (
 	   SELECT regexp_replace(lib.mostaccented_agg(x),'\s.+$', '') 
 	   FROM unnest(t."array_agg") t(x)
         ) as bestname,
         count(*) AS freq
-
- FROM temp2 t
- GROUP BY 1, 2
- HAVING count(*)>3
- ORDER BY 1
+   FROM temp2 t
+   GROUP BY 1, 2
+   HAVING count(*)>3
+   ORDER BY 1
+) 
+SELECT *
+FROM (
+  SELECT tt.firstname, tt.bestname, round(100*freq/maxfreq) as p, freq
+  FROM tt INNER JOIN (
+    SELECT firstname, max(freq) as maxfreq 
+    FROM tt GROUP BY 1
+  ) tmax ON tt.firstname=tmax.firstname 
+) xx
+WHERE p<2
+ORDER BY 1, 4 DESC, 2
 ;
 
-CREATE MATERIALIZED VIEW temp2_firstname AS
- SELECT regexp_replace(name2,'\s.+$', '') AS word,
-        count(*) AS freq
- FROM temp2
- GROUP BY 1
- ORDER BY 1
-;
+-----
 
 select * from temp2_firstname where freq>=5;
 
