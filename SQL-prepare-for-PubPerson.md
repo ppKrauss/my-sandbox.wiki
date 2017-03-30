@@ -45,6 +45,7 @@ SQL abaixo
 
 ```sql
 
+CREATE MATERIALIZED VIEW temp2_firstname AS
 WITH tfreq AS (
    SELECT firstname, ( 
             -- captura de variante acentuada por agregação de sub-variantes
