@@ -1,68 +1,80 @@
 Lembrete
 ```
-  firstname  |  bestname   |  p  | freq  
--------------+-------------+-----+-------
- ABEL        | ABEL        | 100 |    17
- ABELARDO    | ABELARDO    | 100 |     7
- ABILIO      | ABÍLIO      | 100 |    22
- ABRAAO      | ABRAÃO      | 100 |    33
-....
- ALOISIO     | ALOÍSIO     | 100 |    53
- ALOISIO     | ALOISIO     |  15 |     8
- ALOIZIO     | ALOÍZIO     | 100 |     7
-..
- ALUISIO     | ALUÍSIO     | 100 |    26
- ALUISIO     | ALUISIO     |  23 |     6
- ALUIZIO     | ALUÍZIO     | 100 |    35
- ALUIZIO     | ALUIZIO     |  25 |     9
-....
- JOANA       | JOANA       | 100 |    20
- JOAO        | JOÃO        | 100 |  6125
- JOAOZINHO   | JOÃOZINHO   | 100 |     4
+  firstname  |  bestname   | freq  |  p  
+-------------+-------------+-------+-----
+ ABADIA      | ABADIA      |     3 | 100
+ ABEL        | ABEL        |    17 | 100
+ ABELARDO    | ABELARDO    |     7 | 100
+ ABILIO      | ABÍLIO      |    22 | 100
+ ABRAAO      | ABRAÃO      |    33 | 100
+ ABRAAO      | ABRÃAO      |     1 |   3
+ ABRAHAO     | ABRAHÃO     |    14 | 100
+ ABRAO       | ABRÃO       |    11 | 100
+ ABSALAO     | ABSALÃO     |     3 | 100
+ ACACIA      | ACÁCIA      |     7 | 100
+ ...
+ JOANA       | JOANA       |    20 | 100
+ JOAO        | JOÃO        |  6125 | 100
+ JOAO        | JOAO        |    29 |   0
+ JOAO        | JÕAO        |     4 |   0
+ JOAO        | JOÁO        |     4 |   0
+ JOAO        | JOÂO        |    13 |   0
+ JOAO        | JOAÕ        |     5 |   0
+ JOAOZINHO   | JOÃOZINHO   |     4 | 100
 ...
-
+ JOSE        | JOSÉ        | 19652 | 100
+ JOSE        | JOSE        |   278 |   1
+ JOSE        | JÓSE        |     1 |   0
+ JOSE        | JÓSÉ        |     2 |   0
+ JOSE        | JOSÈ        |     2 |   0
+...
 ```
-foram filtrados com `p>10`. Se filtrados com `p<2` temos
+foram filtrados com `p>3`. Se filtrados com `p<3` temos
  
 ```
- ANDRE     | ANDRE     | 1 |    7
  ANTONIO   | ANTÕNIO   | 0 |   22
- JOAO      | JOAO      | 0 |   29
+ ...
  JOAO      | JOÂO      | 0 |   13
  JOAO      | JOAÕ      | 0 |    5
  JOAO      | JÕAO      | 0 |    4
  JOAO      | JOÁO      | 0 |    4
- JOSE      | JOSE      | 1 |  278
- SEBASTIAO | SEBASTIAO | 0 |    6
 ```
-Se 
-filtros de
+SQL abaixo
 
 ```sql
-CREATE MATERIALIZED VIEW temp2_firstname AS
-WITH tt AS (
-  SELECT  t.firstname,
-        (
-	   SELECT regexp_replace(lib.mostaccented_agg(x),'\s.+$', '') 
-	   FROM unnest(t."array_agg") t(x)
-        ) as bestname,
-        count(*) AS freq
-   FROM temp2 t
-   GROUP BY 1, 2
-   HAVING count(*)>3
-   ORDER BY 1
-) 
-SELECT *
-FROM (
-  SELECT tt.firstname, tt.bestname, round(100*freq/maxfreq) as p, freq
-  FROM tt INNER JOIN (
-    SELECT firstname, max(freq) as maxfreq 
-    FROM tt GROUP BY 1
-  ) tmax ON tt.firstname=tmax.firstname 
-) xx
-WHERE p<2
-ORDER BY 1, 4 DESC, 2
+
+WITH tfreq AS (
+   SELECT firstname, ( 
+            -- captura de variante acentuada por agregação de sub-variantes
+            SELECT regexp_replace(lib.mostaccented_agg(x),'\s.+$', '') 
+            FROM unnest(t."array_agg") t(x)
+          ) as bestname,
+          count(*) AS freq
+    FROM temp2 t
+    WHERE firstname IN (  
+        -- filtragem (criterios chutados)
+        SELECT  firstname as vname
+        FROM temp2
+        WHERE length(firstname)>2
+        GROUP BY 1
+        HAVING count(*)>2
+    )
+    GROUP BY 1, 2
+    ORDER BY 1
+ )
+ SELECT unnest(lib.array_distinct(array[firstname,bestname])) -- criar regex
+ FROM ( -- VIEW para relatorios de análise dos chutes
+     SELECT tfreq.firstname, tfreq.bestname, tfreq.freq,
+           round(100*freq/maxfreq) as p
+     FROM tfreq INNER JOIN (
+        SELECT firstname, max(freq) as maxfreq 
+        FROM tfreq GROUP BY 1
+     ) tmax ON tfreq.firstname=tmax.firstname
+     ORDER BY 1, 4 DESC, 2
+ ) t
+ WHERE p>3 -- (criterio chutado)
 ;
+
 
 -----
 
