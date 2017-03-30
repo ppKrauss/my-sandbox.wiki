@@ -32,12 +32,14 @@ Lembrete
 foram filtrados com `p>3`. Se filtrados com `p<3` temos
  
 ```
- ANTONIO   | ANTÕNIO   | 0 |   22
+ firstname | bestname  | freq  
+-----------+-----------+------
+ ANTONIO   | ANTÕNIO   | 22
  ...
- JOAO      | JOÂO      | 0 |   13
- JOAO      | JOAÕ      | 0 |    5
- JOAO      | JÕAO      | 0 |    4
- JOAO      | JOÁO      | 0 |    4
+ JOAO      | JOÂO      | 13
+ JOAO      | JOAÕ      | 5
+ JOAO      | JÕAO      | 4
+ JOAO      | JOÁO      | 4
 ```
 SQL abaixo
 
