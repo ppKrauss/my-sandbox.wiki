@@ -44,7 +44,7 @@ foram filtrados com `p>3`. Se filtrados com `p<3` temos
 SQL abaixo
 
 ```sql
-
+-- DROP MATERIALIZED VIEW temp2_firstname;
 CREATE MATERIALIZED VIEW temp2_firstname AS
 WITH tfreq AS (
    SELECT firstname, ( 
@@ -65,7 +65,7 @@ WITH tfreq AS (
     GROUP BY 1, 2
     ORDER BY 1
  )
- SELECT unnest(lib.array_distinct(array[firstname,bestname])) -- criar regex
+ SELECT lib.similarwords_to_regex_agg(bestname) -- cria regex
  FROM ( -- VIEW para relatorios de análise dos chutes
      SELECT tfreq.firstname, tfreq.bestname, tfreq.freq,
            round(100*freq/maxfreq) as p
@@ -76,6 +76,7 @@ WITH tfreq AS (
      ORDER BY 1, 4 DESC, 2
  ) t
  WHERE p>3 -- (criterio chutado)
+ GROUP BY firstname
 ;
 
 
