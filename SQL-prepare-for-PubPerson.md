@@ -1,4 +1,14 @@
-Lembrete
+Lembrete1: copiar com
+
+```
+COPY (SELECT * FROM  table) TO '/tmp/fileTable.csv' WITH (FORMAT CSV, HEADER);
+
+psql -U user -d db_name -c "\
+  COPY (SELECT * FROM  table) TO STDOUT WITH (FORMAT CSV, HEADER) \
+  " > ./data/foo_data.csv
+```
+
+Lembrete2
 ```
   firstname  |  bestname   | freq  |  p  
 -------------+-------------+-------+-----
