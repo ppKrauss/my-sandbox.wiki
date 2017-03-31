@@ -44,6 +44,37 @@ foram filtrados com `p>3`. Se filtrados com `p<3` temos
 SQL abaixo
 
 ```sql
+
+-- new
+WITH tfreq AS (
+   SELECT unaccent(firstname) as firstname, 
+          firstname as bestname, 3 as freq
+   FROM temp3b
+    UNION ( 
+   SELECT initcap(firstname), initcap(( 
+            -- captura de variante acentuada por agregação de sub-variantes
+            SELECT regexp_replace(lib.mostaccented_agg(x),'\s.+$', '') 
+            FROM unnest(t."array_agg") t(x)
+          )) as bestname,
+          count(*) AS freq
+    FROM temp2 t
+    WHERE firstname IN (  
+        -- filtragem (criterios chutados)
+        SELECT  firstname as vname
+        FROM temp2
+        WHERE length(firstname)>2
+        GROUP BY 1
+        HAVING count(*)>2
+    )
+    GROUP BY 1, 2
+ )) SELECT firstname, bestname, sum(freq) as freq 
+    FROM tfreq
+    GROUP BY 1,2
+    ORDER BY 1,2
+;
+
+ 
+
 -- DROP MATERIALIZED VIEW temp2_firstname;
 CREATE MATERIALIZED VIEW temp2_firstname AS
 WITH tfreq AS (
