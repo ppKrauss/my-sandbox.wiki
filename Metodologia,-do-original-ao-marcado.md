@@ -52,7 +52,7 @@ Alguns outros elementos podem ver a ser preservados quando utilizados consistent
 | artigo        | `article`      | usualmente semântica de [JATS `body`](https://jats.nlm.nih.gov/publishing/tag-library/1.1/element/body.html), podendo também assumir papel de [`article`](https://jats.nlm.nih.gov/publishing/tag-library/1.1/element/article.html), [`sub-article`](https://jats.nlm.nih.gov/publishing/tag-library/1.1/element/sub-article.html) ou [`app-group`](https://jats.nlm.nih.gov/publishing/tag-library/1.1/element/app-group.html)   |
 | seção        | `section`      | semântica de [JATS `sec`](https://jats.nlm.nih.gov/publishing/tag-library/1.1/element/sec.html),  válido quando utilizado consistentemente pelo texto original. |
 | cabeçalho    | `header`      | semântica de [JATS `front`](https://jats.nlm.nih.gov/publishing/tag-library/1.1/element/front.html),  válido quando utilizado consistentemente pelo texto original |
-| rodapé       | `footer`      | efeito de [JATS `back`](https://jats.nlm.nih.gov/publishing/tag-library/1.1/element/back.html),   válido quando utilizado consistentemente pelo texto original |
+| rodapé       | `footer`      | efeito de [JATS `back`](https://jats.nlm.nih.gov/publishing/tag-library/1.1/element/back.html),   válido quando utilizado consistentemente pelo texto original. ver tb [exemplos ISO-STS](http://www.iso.org/schema/isosts/v1.1/doc/index.html). |
 
 Por fim, marcações de texto tais como negrito e itálico devem ser preservadas, mas não requerem ID. Sumarizando as tags restantes: `<sub> <sup> <b> <i> <u> <br> <li> <td> <q> <tt> <a>`. Algumas como a âncora (`a`) podem ser eliminadas em caso de link inconsistente (ex. efeito visual ou navegação do site). 
 
