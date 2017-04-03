@@ -4,6 +4,7 @@ Bookmark:
 
 * https://www.npmjs.com/package/spell
 * http://www.sai.msu.su/~megera/postgres/fts/doc/fts-dict.html
+* https://books.google.com/ngrams/info
 * https://www.npmjs.com/package/spelling-variations
 * http://php.net/manual/en/book.enchant.php
 * https://www.sitepoint.com/find-correct-misspelled-words-pspell/
