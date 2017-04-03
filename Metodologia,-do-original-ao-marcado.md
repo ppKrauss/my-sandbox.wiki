@@ -56,6 +56,14 @@ Alguns outros elementos podem ver a ser preservados quando utilizados consistent
 
 Por fim, marcações de texto tais como negrito e itálico devem ser preservadas, mas não requerem ID. Sumarizando as tags restantes: `<sub> <sup> <b> <i> <u> <br> <li> <td> <q> <tt> <a>`. Algumas como a âncora (`a`) podem ser eliminadas em caso de link inconsistente (ex. efeito visual ou navegação do site). 
 
+Cabe ao texto limpo também preservar, para estatísticas e algoritmos de reconhecimento de padrões do original.
+
+* garantir a fidelidade à intensão do original:
+   * preservar o atributo *class*  
+   * através de conversão de todos as "diretivas CSS aplicáveis" em atributos style, obter bolds, itálicos e indicadores *class* adicionais (de titulo em destaque, conversão para maiúsculas, etc.). Ver bibliotecas ?? em uso para esse fim.  
+
+* preservar atributos  class 
+* preservar tags `div` que possam ser indicadores de apêndices, grupos de matéria distintos, seções, etc.  
 
 ## Comprovação da integridade e autenticidade
 
